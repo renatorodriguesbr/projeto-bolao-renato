@@ -1,0 +1,35 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Data lives in Turso (TURSO_DATABASE_URL), so the free instance's ephemeral disk is fine.
+services:
+  - type: web
+    name: projeto-bolao-renato
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npx tsx server.ts
+    healthCheckPath: /api/pool/summary
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      # Keeps participants logged in across restarts (the free plan sleeps and restarts often)
+      - key: SESSION_SECRET
+        generateValue: true
+      # Secrets: Render asks for these values when the Blueprint is created
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: MERCADO_PAGO_ACCESS_TOKEN
+        sync: false
+      - key: MERCADO_PAGO_WEBHOOK_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Public address of the site (e.g. https://meu-bolao.onrender.com)
+      - key: APP_URL
+        sync: false
